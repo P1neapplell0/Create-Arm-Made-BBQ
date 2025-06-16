@@ -57,7 +57,7 @@ public class BasinlArmInteractionPoint extends ArmInteractionPoint {
                 }
                 return stack;
             } else {
-                if(!ItemStack.isSameItemSameTags(be.getStack(1), input) && be.getStack(0).isEmpty() || be.getStack(0).isEmpty()) {
+                if(!ItemStack.isSameItemSameTags(be.getStack(1), input) && (be.getStack(0).isEmpty() || ItemStack.isSameItemSameTags(be.getStack(1), input))) {
                     if(!simulate) {
                         be.insert(level, 0, input, true);
                         be.notifyTile();
@@ -70,7 +70,7 @@ public class BasinlArmInteractionPoint extends ArmInteractionPoint {
                     return input;
                 }
 
-                if(!ItemStack.isSameItemSameTags(be.getStack(0), input) && be.getStack(1).isEmpty() || be.getStack(1).isEmpty()) {
+                if(!ItemStack.isSameItemSameTags(be.getStack(0), input) && (be.getStack(1).isEmpty() || ItemStack.isSameItemSameTags(be.getStack(0), input))) {
                     if(!simulate) {
                         be.insert(level, 1, input, true);
                         be.notifyTile();
