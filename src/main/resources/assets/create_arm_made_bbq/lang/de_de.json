@@ -1,0 +1,10 @@
+{
+  "create_arm_made_bbq.ponder.grill.header": "Mechanischer Arm und Grill",
+  "create_arm_made_bbq.ponder.grill.text_1": "Wenn ein Grill als Ausgabe festgelegt wurde , Kann der Mechanische Arm Grillspieße auf den beheizten Grill legen.",
+  "create_arm_made_bbq.ponder.grill.text_2": "Wenn ein Grillspieß auf der ersten Seite durchgebraten ist und der Mechanische Arm einen anderen Gegenstnd hält, wird er den Spieß umdrehen.",
+  "create_arm_made_bbq.ponder.grill.text_3": "Nachdem ein Grillspiß gewended wurde kann der Mechanische Arm diesen bewürtzen, falls er ein Gewürtz festhält.",
+  "create_arm_made_bbq.ponder.grill.text_4": "Falls der Grill als Eingabe festgelegt wurde, kann der Arm fertige Grillspieße aufnehmen.",
+  "create_arm_made_bbq.ponder.basin.header": "Mechanischer Arm und Zutatenschüssel",
+  "create_arm_made_bbq.ponder.basin.text_1": "Der Mechanische Arm kann Gegenstände in die Zutatenschüssel, als Ausgabe, legen. Der Arm sorgt automatisch dafür, dass die Zutatenschüssel nur einen Gegenstandstyp pro Seite enthält.",
+  "create_arm_made_bbq.ponder.basin.text_2": "Mit der Zutatenschüssel als Ausgabe und einem Stock in der Hand wird der Mechanische Arm versuchen Grillspieße zuzubereiten. Die Schüssel kann die Haupzutat auf einer Seite und eine Nebenzutat auf der anderen haben. Die Reihenfolge ist egal."
+}
