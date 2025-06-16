@@ -1,4 +1,4 @@
-package com.p1nero.create_bbq.interaction_points;
+ptpackage com.p1nero.create_bbq.interaction_points;
 
 import com.mao.barbequesdelight.content.block.GrillBlockEntity;
 import com.mao.barbequesdelight.content.item.SeasoningItem;
@@ -85,7 +85,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
             }
             if (slot != -1) {
                 if (simulate) {
-                    input.shrink(1);
+                    input.shrink(emptyCount);
                     return input;
                 } else if (be.addItem(slot, stack)) {
                     return stack;
