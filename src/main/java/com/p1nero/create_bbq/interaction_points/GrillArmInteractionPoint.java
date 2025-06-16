@@ -117,7 +117,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
     public ItemStack extract(int slot, int amount, boolean simulate) {
         if (level.getBlockEntity(pos) instanceof GrillBlockEntity be) {
             for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
-                if (itemEntry.time > itemEntry.duration) {
+                if (itemEntry.time > itemEntry.duration || itemEntry.burnt) {
                     //熟了就拿走
                     if (!simulate) {
                         ItemStack toReturn = itemEntry.stack.copyAndClear();
