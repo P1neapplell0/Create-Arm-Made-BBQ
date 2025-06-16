@@ -1,4 +1,4 @@
-ptpackage com.p1nero.create_bbq.interaction_points;
+package com.p1nero.create_bbq.interaction_points;
 
 import com.mao.barbequesdelight.content.block.GrillBlockEntity;
 import com.mao.barbequesdelight.content.item.SeasoningItem;
@@ -66,7 +66,6 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                 if (be.getStack(i).isEmpty()) {
                     slot = i;
                     emptyCount ++;
-                    break;
                 }
             }
             //google_translation:优先考虑翻转
