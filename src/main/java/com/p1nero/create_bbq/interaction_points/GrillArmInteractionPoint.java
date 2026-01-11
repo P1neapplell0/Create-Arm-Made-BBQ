@@ -41,56 +41,56 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
         if (level.getBlockEntity(pos) instanceof GrillBlockEntity be) {
             ItemStack input = stack.copy();
 
-            if (!input.isEmpty()) {
-                if (be.isHeated()) {
-                    //尝试下料
-                    if (input.getItem() instanceof SeasoningItem seasoningItem) {
-                        for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
-                            if (seasoningItem.canSprinkle(itemEntry.stack) && itemEntry.flipped && !itemEntry.burnt) {
-                                if(simulate) {
-                                    input.shrink(1);
-                                    return input;
-                                }
-                                sprinkle(stack, itemEntry.stack, seasoningItem.getSeasoning());
-                                be.inventoryChanged();
-                                return stack;
-                            }
-                        }
-                    }
-
-                    //尝试下锅
-                    int slot = -1;
-                    int emptyCount = 0;
-                    for (int i = 0; i < be.size(); i++) {
-                        if (be.getStack(i).isEmpty()) {
-                            slot = i;
-                            emptyCount ++;
-                        }
-                    }
-                    if (slot != -1) {
-                        if (simulate) {
-                            input.shrink(1);
-                            return input;
-                        } else if (be.addItem(slot, stack)) {
-                            return stack;
-                        }
-                    }
-                    if(emptyCount == 0) {
-                        for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
-                            if (itemEntry.canFlip()) {
-                                //能翻面则翻面
-                                if (!simulate) {
-                                    itemEntry.flip(be);
-                                } else {
-                                    input.shrink(1);
-                                }
-                                return input;
-                            }
-                        }
-                    }
-                }
+            if (input.isEmpty() || !be.isHeated) {
                 return stack;
             }
+            //尝试下料
+            if (input.getItem() instanceof SeasoningItem seasoningItem) {
+                for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
+                    if (seasoningItem.canSprinkle(itemEntry.stack) && itemEntry.flipped && !itemEntry.burnt) {
+                        if(simulate) {
+                            input.shrink(1);
+                            return input;
+                        }
+                        sprinkle(stack, itemEntry.stack, seasoningItem.getSeasoning());
+                        be.inventoryChanged();
+                        return stack;
+                    }
+                }
+            }
+
+            //尝试下锅
+            int slot = -1;
+            int emptyCount = 0;
+            for (int i = 0; i < be.size(); i++) {
+                if (be.getStack(i).isEmpty()) {
+                    slot = i;
+                    emptyCount ++;
+                }
+            }
+            //google_translation:优先考虑翻转
+            for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
+                if (!itemEntry.canFlip()) {
+                    continue;
+                }
+                //能翻面则翻面
+                if (!simulate) {
+                    itemEntry.flip(be);
+                } else {
+                    input.shrink(1);
+                }
+                return input;
+                
+            }
+            if (slot != -1) {
+                if (simulate) {
+                    input.shrink(emptyCount);
+                    return input;
+                } else if (be.addItem(slot, stack)) {
+                    return stack;
+                }
+            }
+            
 
         }
         return stack;
@@ -103,7 +103,12 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
             Integer color = seasoning.color.getColor();
             int col = color == null ? 0 : color;
             sl.sendParticles(new DustParticleOptions(Vec3.fromRGB24(col).toVector3f(), 1.0F), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 8, 0.0, 0.0, 0.0, 1.0);
-            self.shrink(1);
+            //google_translation:请注意，这是未经测试的 , may be deprecated, may be <= instead of < 
+            if(self.isDamageableItem() && self.getDamageValue() < self.getMaxDamage()){
+                self.setDamageValue(self.getDamageValue() + 1);
+            } else {
+                self.shrink(1);
+            }
         }
     }
 
@@ -111,7 +116,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
     public ItemStack extract(int slot, int amount, boolean simulate) {
         if (level.getBlockEntity(pos) instanceof GrillBlockEntity be) {
             for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
-                if (itemEntry.time > itemEntry.duration) {
+                if (itemEntry.time > itemEntry.duration || itemEntry.burnt) {
                     //熟了就拿走
                     if (!simulate) {
                         ItemStack toReturn = itemEntry.stack.copyAndClear();

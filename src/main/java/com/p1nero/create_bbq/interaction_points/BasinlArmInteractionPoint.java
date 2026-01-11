@@ -57,22 +57,28 @@ public class BasinlArmInteractionPoint extends ArmInteractionPoint {
                 }
                 return stack;
             } else {
-                if(be.getStack(0).isEmpty() || ItemStack.isSameItemSameTags(be.getStack(0), input) && !ItemStack.isSameItemSameTags(be.getStack(1), input)) {
+                if(!ItemStack.isSameItemSameTags(be.getStack(1), input) && (be.getStack(0).isEmpty() || ItemStack.isSameItemSameTags(be.getStack(1), input))) {
                     if(!simulate) {
                         be.insert(level, 0, input, true);
                         be.notifyTile();
                     } else {
-                        input.shrink(1);
+                        // allow bigger stack than 1 to be transfered
+                        int request_count = be.getStack(0).getMaxStackSize() - be.getStack(0).getCount();
+                        request_count = request_count > stack.getCount()? stack.getCount(): request_count;
+                        input.shrink(request_count);
                     }
                     return input;
                 }
 
-                if(be.getStack(1).isEmpty() || ItemStack.isSameItemSameTags(be.getStack(1), input) && !ItemStack.isSameItemSameTags(be.getStack(0), input)) {
+                if(!ItemStack.isSameItemSameTags(be.getStack(0), input) && (be.getStack(1).isEmpty() || ItemStack.isSameItemSameTags(be.getStack(0), input))) {
                     if(!simulate) {
                         be.insert(level, 1, input, true);
                         be.notifyTile();
                     } else {
-                        input.shrink(1);
+                        // allow bigger stack than 1 to be transfered
+                        int request_count = be.getStack(1).getMaxStackSize() - be.getStack(1).getCount();
+                        request_count = request_count > stack.getCount()? stack.getCount(): request_count;
+                        input.shrink(request_count);
                     }
                     return input;
                 }
