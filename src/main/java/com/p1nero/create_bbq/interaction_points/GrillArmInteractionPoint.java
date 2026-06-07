@@ -3,6 +3,10 @@ package com.p1nero.create_bbq.interaction_points;
 import com.mao.barbequesdelight.content.block.GrillBlockEntity;
 import com.mao.barbequesdelight.content.item.SeasoningItem;
 import com.mao.barbequesdelight.init.food.BBQSeasoning;
+import com.mao.barbequesdelight.init.registrate.BBQDItems;
+import com.mao.barbequesdelight.init.registrate.BBQDRecipes;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
 import net.minecraft.core.BlockPos;
@@ -27,7 +31,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
     }
 
     @Override
-    public int getSlotCount() {
+    public int getSlotCount(ArmBlockEntity arm) {
         return 1;
     }
 
@@ -37,7 +41,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
      * @return 剩余物品
      */
     @Override
-    public ItemStack insert(ItemStack stack, boolean simulate) {
+    public ItemStack insert(ArmBlockEntity arm, ItemStack stack, boolean simulate) {
         if (level.getBlockEntity(pos) instanceof GrillBlockEntity be) {
             ItemStack input = stack.copy();
 
@@ -47,7 +51,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                     if (input.getItem() instanceof SeasoningItem seasoningItem) {
                         for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
                             if (seasoningItem.canSprinkle(itemEntry.stack) && itemEntry.flipped && !itemEntry.burnt) {
-                                if(simulate) {
+                                if (simulate) {
                                     input.shrink(1);
                                     return input;
                                 }
@@ -56,6 +60,15 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                                 return stack;
                             }
                         }
+                        //没有可下料的目标就返回
+                        return stack;
+                    }
+
+                    //只接受能烤的食材，避免熟串和杂物被反复塞回烤架
+                    if (level.getRecipeManager()
+                            .getRecipeFor(BBQDRecipes.RT_BBQ.get(), new SingleRecipeInput(input), level)
+                            .isEmpty()) {
+                        return stack;
                     }
 
                     //尝试下锅
@@ -64,7 +77,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                     for (int i = 0; i < be.size(); i++) {
                         if (be.getStack(i).isEmpty()) {
                             slot = i;
-                            emptyCount ++;
+                            emptyCount++;
                         }
                     }
                     if (slot != -1) {
@@ -75,7 +88,7 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                             return stack;
                         }
                     }
-                    if(emptyCount == 0) {
+                    if (emptyCount == 0) {
                         for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
                             if (itemEntry.canFlip()) {
                                 //能翻面则翻面
@@ -91,24 +104,28 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                 }
                 return stack;
             }
-
         }
         return stack;
     }
 
     public void sprinkle(ItemStack self, ItemStack skewer, BBQSeasoning seasoning) {
         if (level instanceof ServerLevel sl) {
-            skewer.getOrCreateTag().putString("seasoning", seasoning.name());
-            level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5 , SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+            BBQDItems.SEASONING.set(skewer, seasoning);
+            level.playSound(null,
+                    pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5,
+                    SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
             Integer color = seasoning.color.getColor();
             int col = color == null ? 0 : color;
-            sl.sendParticles(new DustParticleOptions(Vec3.fromRGB24(col).toVector3f(), 1.0F), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 8, 0.0, 0.0, 0.0, 1.0);
+            sl.sendParticles(
+                    new DustParticleOptions(Vec3.fromRGB24(col).toVector3f(), 1.0F),
+                    pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
+                    8, 0.0, 0.0, 0.0, 1.0);
             self.shrink(1);
         }
     }
 
     @Override
-    public ItemStack extract(int slot, int amount, boolean simulate) {
+    public ItemStack extract(ArmBlockEntity arm, int slot, int amount, boolean simulate) {
         if (level.getBlockEntity(pos) instanceof GrillBlockEntity be) {
             for (GrillBlockEntity.ItemEntry itemEntry : be.entries) {
                 if (itemEntry.time > itemEntry.duration) {
@@ -123,7 +140,6 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
                 }
             }
         }
-
         return ItemStack.EMPTY;
     }
 
@@ -138,6 +154,5 @@ public class GrillArmInteractionPoint extends ArmInteractionPoint {
         public ArmInteractionPoint createPoint(Level level, BlockPos pos, BlockState state) {
             return new GrillArmInteractionPoint(this, level, pos, state);
         }
-
     }
 }

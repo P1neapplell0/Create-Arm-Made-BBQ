@@ -4,33 +4,19 @@ import com.mao.barbequesdelight.content.block.BasinBlockEntity;
 import com.mao.barbequesdelight.content.block.GrillBlockEntity;
 import com.mao.barbequesdelight.init.food.BBQSeasoning;
 import com.mao.barbequesdelight.init.food.BBQSkewers;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllShapes;
-import com.simibubi.create.Create;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import dev.xkmc.cuisinedelight.content.block.CuisineSkilletBlockEntity;
-import dev.xkmc.cuisinedelight.content.logic.CookingData;
-import dev.xkmc.cuisinedelight.init.registrate.CDItems;
-import dev.xkmc.cuisinedelight.init.registrate.PlateFood;
-import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.ParticleEmitter;
-import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 import vectorwing.farmersdelight.common.registry.ModItems;
-
-import java.util.Objects;
 
 public class CBScenes {
     public static void grill(SceneBuilder builder, SceneBuildingUtil util) {
@@ -61,7 +47,7 @@ public class CBScenes {
         scene.idle(20);
 
         //放鸡肉串上去
-        ItemStack chickenSkewer = new ItemStack(BBQSkewers.CHICKEN.skewer);
+        ItemStack chickenSkewer = new ItemStack(BBQSkewers.CHICKEN.skewer.get());
         scene.world().createItemOnBeltLike(inputDepot, Direction.NORTH, chickenSkewer);
         scene.idle(20);
         scene.world().setKineticSpeed(armSel, -48);
@@ -134,7 +120,7 @@ public class CBScenes {
         scene.idle(80);
 
         //取出
-        ItemStack chickenCooked = new ItemStack(BBQSkewers.CHICKEN.item);
+        ItemStack chickenCooked = new ItemStack(BBQSkewers.CHICKEN.item.get());
         scene.world().modifyBlockEntity(grillPos, GrillBlockEntity.class, (be -> {
             be.entries[0].stack = chickenCooked.copy();
         }));
@@ -176,7 +162,6 @@ public class CBScenes {
         BlockPos grillPos = util.grid().at(2, 1, 1);
         Selection grillSel = util.select().position(grillPos);
         Selection output = util.select().position(outputDepot);
-        Vec3 grillSurface = util.vector().blockSurface(grillPos, Direction.NORTH);
         Vec3 inputDepotSurface = util.vector().blockSurface(inputDepot, Direction.NORTH);
 
         scene.configureBasePlate(0, 0, 5);
@@ -249,7 +234,7 @@ public class CBScenes {
         scene.world().showSection(input, Direction.DOWN);
         scene.idle(20);
         ItemStack stick = new ItemStack(Items.STICK);
-        ItemStack chickenSkewer = new ItemStack(BBQSkewers.CHICKEN.skewer);
+        ItemStack chickenSkewer = new ItemStack(BBQSkewers.CHICKEN.skewer.get());
         scene.world().removeItemsFromBelt(inputDepot);
         scene.world().createItemOnBeltLike(inputDepot, Direction.NORTH, stick);
         scene.idle(20);
@@ -278,5 +263,4 @@ public class CBScenes {
                 .placeNearTarget();
         scene.idle(80);
     }
-
 }
